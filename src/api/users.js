@@ -1,4 +1,5 @@
 import axios from "axios"
+import UserCard from './../components/UserCard';
 
 const api = axios.create({
     baseURL :"https://dummyjson.com"
@@ -17,3 +18,11 @@ export const deleteUser = ( id ) =>{
 return api.delete(`/users/${id}`)
 
 }
+
+
+export const createUser = ( user ) =>{
+
+return api.post("/users/add",user)
+
+}
+

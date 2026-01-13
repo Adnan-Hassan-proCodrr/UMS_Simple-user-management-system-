@@ -1,18 +1,74 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Button from "./Button";
+import Users from './Users';
+import { createUser } from "../api/users.js";
 
-const AddUserForm = () => {
+const AddUserForm = ({ users, setUsers }) => {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     username: "",
     email: "",
+    firstName: "",
+    lastName: "",
     gender: "",
     phone: "",
     password: "",
+    image: "",
   });
 
-  const handleSubmit = (e) => {
+  // handle input changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // handle form submit
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("New User Added:", formData);
+
+    // basic validation
+    if (!formData.username || !formData.email || !formData.firstName || !formData.lastName) {
+      alert("Please fill all required fields");
+      return;
+    }
+
+    try {
+      const response = await createUser(formData);
+
+      if (response.status === 201 || response.status === 200) {
+        // merge formData + API response + unique ID
+        const newUser = {
+          ...formData,
+          ...response.data,
+          id: Date.now(), // unique for id UI
+        };
+
+        // update users state immediately
+        setUsers([...users, newUser]);
+
+        //  add kerne k badd form inputs ko khali kerna 
+        setFormData({
+          username: "",
+          email: "",
+          firstName: "",
+          lastName: "",
+          gender: "",
+          phone: "",
+          password: "",
+          image: "",
+        });
+
+        alert("User added successfully!");
+
+        // optional: navigate back to Users page
+        navigate("/Users");
+      }
+    } catch (error) {
+      console.error("Error creating user:", error);
+      alert("Failed to add user. Try again!");
+    }
   };
 
   return (
@@ -20,16 +76,14 @@ const AddUserForm = () => {
       <h2 className="form-heading">Add New User</h2>
 
       <form className="adduser-form" onSubmit={handleSubmit}>
-        
         <div className="form-group">
           <label>Username</label>
           <input
             type="text"
-            placeholder="Enter username"
+            name="username"
             value={formData.username}
-            onChange={(e) =>
-              setFormData({ ...formData, username: e.target.value })
-            }
+            placeholder="Enter username"
+            onChange={handleInputChange}
             required
           />
         </div>
@@ -38,24 +92,41 @@ const AddUserForm = () => {
           <label>Email</label>
           <input
             type="email"
-            placeholder="Enter email"
+            name="email"
             value={formData.email}
-            onChange={(e) =>
-              setFormData({ ...formData, email: e.target.value })
-            }
+            placeholder="Enter email"
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>First Name</label>
+          <input
+            type="text"
+            name="firstName"
+            value={formData.firstName}
+            placeholder="Enter first name"
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Last Name</label>
+          <input
+            type="text"
+            name="lastName"
+            value={formData.lastName}
+            placeholder="Enter last name"
+            onChange={handleInputChange}
             required
           />
         </div>
 
         <div className="form-group">
           <label>Gender</label>
-          <select
-            value={formData.gender}
-            onChange={(e) =>
-              setFormData({ ...formData, gender: e.target.value })
-            }
-            required
-          >
+          <select name="gender" value={formData.gender} onChange={handleInputChange} required>
             <option value="">Select gender</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
@@ -66,11 +137,10 @@ const AddUserForm = () => {
           <label>Phone</label>
           <input
             type="text"
-            placeholder="Enter phone"
+            name="phone"
             value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
-            }
+            placeholder="Enter phone number"
+            onChange={handleInputChange}
           />
         </div>
 
@@ -78,16 +148,26 @@ const AddUserForm = () => {
           <label>Password</label>
           <input
             type="password"
-            placeholder="Enter password"
+            name="password"
             value={formData.password}
-            onChange={(e) =>
-              setFormData({ ...formData, password: e.target.value })
-            }
+            placeholder="Enter password"
+            onChange={handleInputChange}
             required
           />
         </div>
-<Link to='/Users' className="submit-btn">Add User</Link>
 
+        <div className="form-group">
+          <label>Image URL</label>
+          <input
+            type="text"
+            name="image"
+            value={formData.image}
+            placeholder="Enter image URL"
+            onChange={handleInputChange}
+          />
+        </div>
+
+        <Button type="submit" btnText="Add User" id="add-btn" />
       </form>
     </div>
   );

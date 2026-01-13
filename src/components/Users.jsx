@@ -1,53 +1,41 @@
-import React, { useEffect, useState } from 'react'
-import { deleteUser, getUsers } from '../api/users';
+import React from 'react'
+import { deleteUser,  } from '../api/users';
 import UserCard from './UserCard';
-import AddUserForm from './AddUserForm';
-import Button from './Button';
 
-const Users = () => {
-    const [users,setUsers] = useState([]);
+const Users = ({users,setUsers}) => {
 
-    //getUsers
-    const handleGetUsers =  async()=>{
-let response = await getUsers();
-console.log(response.data.users)
-setUsers(response.data.users)
-    }
-
-    // useEffect 
-    useEffect(()=>{
-handleGetUsers();
-    },[])
-
+ 
+   
 
     // delete the user 
-
-    const handleDeleteUser =  async ( id) =>{
-console.log("user is deleted",id);
-const response = await deleteUser(id);
-
- const newUpdatedUsers = users.filter((currUser)=>{
-  return currUser.id !== id
- })
-if(response.status === 200)
- setUsers(newUpdatedUsers)
-alert("User is Deleted Successfully!!")
+const handleDeleteUser = async (id) => {
+  // check if id exists on API (optional)
+  const isNewUser = id.toString().length > 10; // Date.now() IDs are long
+  if (!isNewUser) {
+    // API call
+    try {
+      await deleteUser(id);
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Could not delete user from API. Removing locally.");
     }
+  }
+
+  // remove locally anyway
+  setUsers(users.filter(user => user.id !== id));
+};
+
   return (
-
-    <>
-
-    <section className='users-section'>
-      {
-        users.map((user,idx)=>{
-            return <UserCard user = {user}  idx={idx} handleDeleteUser = {handleDeleteUser}/>
-        })
-      }
-
-
+    <section className="users-section">
+      {users.length === 0 ? (
+        <p>No users found.</p>
+      ) : (
+        users.map((user) => (
+          <UserCard key={user.id} user={user} handleDeleteUser={handleDeleteUser} />
+        ))
+      )}
     </section>
-    </>
-  )
-}
+  );
+};
 
 export default Users
